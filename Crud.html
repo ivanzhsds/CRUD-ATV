@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRUD de CPF</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f2f5f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:500px;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+h1{
+    text-align:center;
+    color:#1e88e5;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    margin-bottom:10px;
+    font-size:16px;
+}
+
+button{
+    padding:10px 18px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+    margin:5px;
+    font-weight:bold;
+}
+
+.salvar{
+    background:#1e88e5;
+}
+
+.cancelar{
+    background:#757575;
+}
+
+.editar{
+    background:#ff9800;
+}
+
+.excluir{
+    background:#e53935;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+th{
+    background:#1e88e5;
+    color:white;
+    padding:10px;
+}
+
+td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:center;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>CRUD de CPF</h1>
+
+<input
+type="text"
+id="cpf"
+placeholder="Digite um CPF">
+
+<button class="salvar" onclick="salvar()">Salvar</button>
+<button class="cancelar" onclick="cancelar()">Cancelar</button>
+
+<table>
+
+<thead>
+<tr>
+<th>CPF</th>
+<th>Ações</th>
+</tr>
+</thead>
+
+<tbody id="lista"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let cpfs = JSON.parse(localStorage.getItem("cpfs")) || [];
+
+let editando = -1;
+
+function atualizarTabela(){
+
+    let tabela = document.getElementById("lista");
+
+    tabela.innerHTML = "";
+
+    cpfs.forEach((cpf,index)=>{
+
+        tabela.innerHTML += `
+        <tr>
+            <td>${cpf}</td>
+
+            <td>
+
+            <button class="editar" onclick="editar(${index})">
+            Editar
+            </button>
+
+            <button class="excluir" onclick="excluir(${index})">
+            Excluir
+            </button>
+
+            </td>
+        </tr>
+        `;
+
+    });
+
+    localStorage.setItem("cpfs",JSON.stringify(cpfs));
+
+}
+
+function salvar(){
+
+    let campo = document.getElementById("cpf");
+
+    let cpf = campo.value.trim();
+
+    if(cpf==""){
+        alert("Digite um CPF");
+        return;
+    }
+
+    if(editando==-1){
+
+        cpfs.push(cpf);
+
+    }else{
+
+        cpfs[editando]=cpf;
+        editando=-1;
+
+    }
+
+    campo.value="";
+
+    atualizarTabela();
+
+}
+
+function editar(index){
+
+    document.getElementById("cpf").value=cpfs[index];
+
+    editando=index;
+
+}
+
+function excluir(index){
+
+    if(confirm("Deseja excluir este CPF?")){
+
+        cpfs.splice(index,1);
+
+        atualizarTabela();
+
+    }
+
+}
+
+function cancelar(){
+
+    editando=-1;
+
+    document.getElementById("cpf").value="";
+
+}
+
+atualizarTabela();
+
+</script>
+
+</body>
+</html>
